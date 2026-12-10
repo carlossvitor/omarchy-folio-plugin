@@ -1,24 +1,56 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import qs.Ui as OmarchyUi
 import "platform"
 
 Surface {
     id: line
     layer: "bar"
+    required property var hostBar
     required property var notifications
     readonly property real u: Theme.unit(screen)
     readonly property bool quiet: notifications?.doNotDisturb === true
+    readonly property list<QtObject> panelWords: [weatherWord, dateWord, timeWord]
 
-    function toggleQuiet(): void {
-        notifications?.setDoNotDisturb(!quiet);
+    function panelFor(pluginId) {
+        const word = panelWords.find(word => word.panelId === pluginId && word.visible);
+        return word ? word.nativePanel : null;
     }
 
     anchors { left: true; right: true; bottom: true }
     implicitHeight: Math.ceil(60 * u)
     exclusiveZone: height
     color: "transparent"
-    mask: Region { item: quietControl.visible ? quietControl : null }
+    mask: Region {
+        Region { item: weatherWord.visible && weatherWord.link ? weatherWord : null }
+        Region { item: dateWord.link ? dateWord : null }
+        Region { item: timeWord.link ? timeWord : null }
+        Region { item: quietControl.visible ? quietControl : null }
+    }
+
+    OmarchyUi.PluginBarApi {
+        id: panelBar
+        pluginId: "carlos.folio-original"
+        moduleName: "carlos.folio-original"
+        shell: line.hostBar.shell
+        position: "bottom"
+        foreground: Theme.fg
+        barForeground: Theme.fg
+        background: Theme.bg
+        urgent: Theme.signal
+        fontFamily: Theme.mono
+        barSize: Math.round(line.height)
+        activePopout: line.hostBar.activePanel
+        clickTargets: [...line.panelWords, quietControl]
+        _requestPopout: panel => line.hostBar.setActivePanel(panel)
+        _releasePopout: panel => {
+            if (line.hostBar.activePanel === panel)
+                line.hostBar.activePanel = null;
+        }
+        _targetBelongsToWindow: (target, window) => target.QsWindow.window === window
+        _run: command => Quickshell.execDetached(["sh", "-c", command])
+    }
 
     SystemClock {
         id: clock
@@ -35,6 +67,26 @@ Surface {
         color: Theme.bg
     }
 
+    component FooterWord: NativePanelWord {
+        required property string nativeName
+        bar: panelBar
+        registry: line.hostBar.barWidgetRegistry
+        screen: line.screen
+        useFolioLabelSize: true
+        link: !!nativePanel
+        panelSource: "file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
+            + "/shell/plugins/panels/" + nativeName + "/Panel.qml"
+        panelSettings: {
+            const layout = line.hostBar.barConfig?.layout ?? {};
+            for (const section of Object.values(layout)) {
+                const entry = Array.isArray(section) ? section.find(candidate => candidate?.id === panelId) : null;
+                if (entry)
+                    return entry;
+            }
+            return {};
+        }
+    }
+
     Plate { around: where }
     Plate { around: quietControl }
 
@@ -43,22 +95,25 @@ Surface {
         x: 36 * line.u
         anchors.verticalCenter: parent.verticalCenter
         spacing: 38 * line.u
-        Small {
-            useFolioLabelSize: true
-            screen: line.screen
+        FooterWord {
+            id: weatherWord
+            panelId: "omarchy.weather"
+            nativeName: "weather"
             lit: false
             text: Theme.who.place || Theme.who.city || ""
             visible: text.length > 0
         }
-        Small {
-            useFolioLabelSize: true
-            screen: line.screen
+        FooterWord {
+            id: dateWord
+            panelId: "omarchy.clock"
+            nativeName: "clock"
             lit: false
             text: Qt.locale("C").toString(clock.date, "ddd d MMM")
         }
-        Small {
-            useFolioLabelSize: true
-            screen: line.screen
+        FooterWord {
+            id: timeWord
+            panelId: "omarchy.elsewhen"
+            nativeName: "elsewhen"
             text: Qt.formatDateTime(clock.date, "HH:mm:ss")
         }
     }
@@ -66,6 +121,10 @@ Surface {
     Row {
         id: quietControl
         visible: !!line.notifications
+        function triggerPress(button) {
+            if (button === Qt.LeftButton)
+                line.notifications?.setDoNotDisturb(!line.quiet);
+        }
         anchors {
             right: parent.right
             rightMargin: 36 * line.u
@@ -101,6 +160,6 @@ Surface {
         anchors.fill: quietControl
         enabled: quietControl.visible
         cursorShape: Qt.PointingHandCursor
-        onClicked: line.toggleQuiet()
+        onClicked: event => quietControl.triggerPress(event.button)
     }
 }

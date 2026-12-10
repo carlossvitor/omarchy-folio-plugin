@@ -6,6 +6,8 @@ Small {
     required property var bar
     required property var registry
     property var secondaryAction: null
+    property url panelSource: ""
+    property var panelSettings: ({})
     readonly property var nativePanel: registeredPanel.item ?? unplacedPanel.item
     readonly property var entry: registry?.widgets[panelId] ?? null
 
@@ -26,7 +28,7 @@ Small {
         anchors.fill: parent
         z: -1
         opacity: 0
-        active: word.visible
+        active: word.visible && !String(word.panelSource)
         sourceComponent: word.entry?.component ?? null
         onLoaded: item.bar = word.bar
     }
@@ -36,10 +38,18 @@ Small {
         anchors.fill: parent
         z: -1
         opacity: 0
-        active: word.visible && !word.entry?.component
+        active: word.visible && (String(word.panelSource) !== "" || !word.entry?.component)
         // An enabled widget absent from the Omarchy layout has metadata only.
-        source: word.entry?.metadata?.firstParty && word.entry.metadata.sourceDir
-            ? "file://" + word.entry.metadata.sourceDir + "/Panel.qml" : ""
-        onLoaded: item.bar = word.bar
+        source: String(word.panelSource) || (word.entry?.metadata?.firstParty && word.entry.metadata.sourceDir
+            ? "file://" + word.entry.metadata.sourceDir + "/Panel.qml" : "")
+        onLoaded: {
+            item.bar = word.bar;
+            if (String(word.panelSource)) {
+                if ("anchorItem" in item)
+                    item.anchorItem = word;
+                if ("settings" in item)
+                    item.settings = Qt.binding(() => word.panelSettings);
+            }
+        }
     }
 }

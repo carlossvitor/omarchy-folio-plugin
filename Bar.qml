@@ -17,7 +17,7 @@ Item {
     readonly property var notifications: shell?.firstPartyServiceFor?.("omarchy.notifications") ?? null
 
     function panelFor(pluginId) {
-        const ordered = [ ...lines.instances ].sort((a, b) =>
+        const ordered = [ ...lines.instances, ...footers.instances ].sort((a, b) =>
             Number(b.screen.name === Desktop.focusedOutput) - Number(a.screen.name === Desktop.focusedOutput));
         for (const line of ordered) {
             const panel = line.panelFor(pluginId);
@@ -64,10 +64,12 @@ Item {
     }
 
     Variants {
+        id: footers
         model: Quickshell.screens
         delegate: BottomLine {
             required property var modelData
             screen: modelData
+            hostBar: root
             notifications: root.notifications
         }
     }
