@@ -11,6 +11,7 @@ Surface {
     required property var notifications
     readonly property real u: Theme.unit(screen)
     readonly property bool quiet: notifications?.doNotDisturb === true
+    readonly property color footerBackground: "#000000"
     readonly property list<QtObject> panelWords: [weatherWord, dateWord, timeWord]
 
     function panelFor(pluginId) {
@@ -37,7 +38,7 @@ Surface {
         position: "bottom"
         foreground: Theme.fg
         barForeground: Theme.fg
-        background: Theme.bg
+        background: line.footerBackground
         urgent: Theme.signal
         fontFamily: Theme.mono
         barSize: Math.round(line.height)
@@ -64,7 +65,7 @@ Surface {
         y: around.y - 10 * line.u
         width: around.width + 28 * line.u
         height: around.height + 20 * line.u
-        color: Theme.bg
+        color: line.footerBackground
     }
 
     component FooterWord: NativePanelWord {
