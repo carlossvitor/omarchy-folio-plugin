@@ -1,0 +1,13 @@
+singleton Theme 1.0 Theme.qml
+singleton ShellState 1.0 ShellState.qml
+singleton Media 1.0 Media.qml
+singleton Lyrics 1.0 Lyrics.qml
+DeskState 1.0 DeskState.qml
+DotView 1.0 DotView.qml
+Small 1.0 Small.qml
+Page 1.0 Page.qml
+Picture 1.0 Picture.qml
+Orbit 1.0 Orbit.qml
+Dial 1.0 Dial.qml
+Numeral 1.0 Numeral.qml
+Plate 1.0 Plate.qml

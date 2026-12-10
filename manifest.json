@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "carlos.folio-original",
+  "name": "Folio original no Omarchy",
+  "version": "0.1.0",
+  "author": "Carlos",
+  "description": "Visões originais Folio dentro do shell do Omarchy",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Service.qml" }
+}
