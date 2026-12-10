@@ -44,7 +44,8 @@ def plugins():
 def patched_service(text):
     shell_property = "  property var shell: null\n"
     top_anchor = "        anchors.top: parent.top\n        anchors.topMargin: surface.margins.top\n"
-    if text.count(shell_property) != 1 or text.count(top_anchor) != 1:
+    deck_mask = "      mask: Region { item: surface.showingNotifications ? deck : null }\n"
+    if any(text.count(marker) != 1 for marker in (shell_property, top_anchor, deck_mask)):
         raise ValueError("a versão instalada do painel de notificações tem outro layout")
     code = text.replace(shell_property, shell_property + "\n" + THEME_WATCH).replace(
         top_anchor,
@@ -53,6 +54,21 @@ def patched_service(text):
         "        anchors.topMargin: surface.margins.top\n"
         "        anchors.bottomMargin: Math.ceil(60 * Math.min(1, surface.screen.height / 1440))\n"
         "                              + Math.max(8, Number(Style.gapsOut) || 0)\n",
+    )
+    # An item-backed Region follows the deck itself, not movement of clipper.
+    # The bottom anchor moves clipper whenever the stack changes height.
+    code = code.replace(
+        deck_mask,
+        """      mask: Region {
+        item: !service.folioTheme && surface.showingNotifications ? deck : null
+        x: Math.floor(clipper.x + deck.x)
+        y: Math.floor(clipper.y + deck.y)
+        width: service.folioTheme && surface.showingNotifications && deck.width > 0
+          ? Math.ceil(clipper.x + deck.x + deck.width) - x : 0
+        height: service.folioTheme && surface.showingNotifications && deck.height > 0
+          ? Math.ceil(clipper.y + deck.y + deck.height) - y : 0
+      }
+""",
     )
     ipc_target = '    target: "notifications"\n'
     if code.count(ipc_target) == 1 and all(name in code for name in (
