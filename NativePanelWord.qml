@@ -6,10 +6,48 @@ Small {
     required property var bar
     required property var registry
     property var secondaryAction: null
+    property var pixelRows: []
+    property bool pixelCrossedOut: false
+    readonly property int pixelCell: Math.max(2, Math.round(font.pixelSize / 8))
     property url panelSource: ""
     property var panelSettings: ({})
     readonly property var nativePanel: registeredPanel.item ?? unplacedPanel.item
     readonly property var entry: registry?.widgets[panelId] ?? null
+
+    width: pixelRows.length ? pixelRows[0].length * pixelCell : implicitWidth
+    height: pixelRows.length ? pixelRows.length * pixelCell : implicitHeight
+
+    Canvas {
+        id: pixelGlyph
+        anchors.fill: parent
+        visible: word.pixelRows.length > 0
+        renderTarget: Canvas.Image
+        antialiasing: false
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = word.color;
+            for (let y = 0; y < word.pixelRows.length; y++) {
+                const row = word.pixelRows[y];
+                for (let x = 0; x < row.length; x++) {
+                    if (row[x] === "#")
+                        ctx.fillRect(x * word.pixelCell, y * word.pixelCell, word.pixelCell, word.pixelCell);
+                }
+            }
+            if (word.pixelCrossedOut) {
+                ctx.fillStyle = Theme.signal;
+                for (let i = 0; i < Math.min(word.pixelRows.length, word.pixelRows[0].length); i++)
+                    ctx.fillRect(i * word.pixelCell, i * word.pixelCell, word.pixelCell, word.pixelCell);
+            }
+        }
+        Connections {
+            target: word
+            function onColorChanged() { pixelGlyph.requestPaint(); }
+            function onPixelRowsChanged() { pixelGlyph.requestPaint(); }
+            function onPixelCrossedOutChanged() { pixelGlyph.requestPaint(); }
+            function onPixelCellChanged() { pixelGlyph.requestPaint(); }
+        }
+    }
 
     link: true
     onPressed: event => triggerPress(event.button)

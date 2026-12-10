@@ -11,7 +11,7 @@ Surface {
     id: line
     layer: "bar"
     required property var hostBar
-    readonly property list<QtObject> panelWords: [volumeWord, netWord, bluetoothWord, screenWord, batteryWord]
+    readonly property list<QtObject> panelWords: [bluetoothWord, screenWord, volumeWord, netWord, batteryWord]
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
     readonly property var desks: RailLogic.workspaceNames(Desktop.workspaces, screen.name, Desktop.occupied)
@@ -226,6 +226,64 @@ Surface {
                 }
             }
             NativePanelWord {
+                useFolioLabelSize: true
+                id: bluetoothWord
+                panelId: "omarchy.bluetooth"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
+                visible: Machine.bluetooth !== null
+                anchors.verticalCenter: parent.verticalCenter
+                screen: line.screen
+                lit: Machine.bluetooth?.enabled ?? false
+                text: ""
+                pixelRows: [
+                    "....#....",
+                    "....##...",
+                    "..#.#.#..",
+                    "...###...",
+                    "....#....",
+                    "...###...",
+                    "..#.#.#..",
+                    "....##...",
+                    "....#...."
+                ]
+                pixelCrossedOut: !Machine.bluetooth?.enabled
+                onHoveredChanged: line.say(bluetoothWord, Machine.bluetooth?.detail ?? "")
+            }
+            NativePanelWord {
+                id: screenWord
+                panelId: "omarchy.monitor"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
+                useFolioLabelSize: true
+                anchors.verticalCenter: parent.verticalCenter
+                screen: line.screen
+                text: ""
+                pixelRows: [
+                    "#########",
+                    "#.......#",
+                    "#.#####.#",
+                    "#.#...#.#",
+                    "#.#...#.#",
+                    "#.#####.#",
+                    "#.......#",
+                    "####.####",
+                    "...###..."
+                ]
+                onHoveredChanged: line.say(screenWord, "Tela")
+            }
+            Small {
+                useFolioLabelSize: true
+                id: vpnWord
+                visible: Machine.vpn !== null
+                anchors.verticalCenter: parent.verticalCenter
+                screen: line.screen
+                link: true
+                text: "vpn"
+                onHoveredChanged: line.say(vpnWord, Machine.vpn?.detail ?? "")
+                onPressed: Machine.open("vpn")
+            }
+            NativePanelWord {
                 id: volumeWord
                 panelId: "omarchy.audio"
                 bar: panelBar
@@ -264,40 +322,6 @@ Surface {
                 color: lit ? Theme.fg : Theme.dim
                 text: "WI-FI"
                 onHoveredChanged: line.say(netWord, line.wifiConnected ? "Rede conectada" : "Sem conexão")
-            }
-            Small {
-                useFolioLabelSize: true
-                id: vpnWord
-                visible: Machine.vpn !== null
-                anchors.verticalCenter: parent.verticalCenter
-                screen: line.screen
-                link: true
-                text: "vpn"
-                onHoveredChanged: line.say(vpnWord, Machine.vpn?.detail ?? "")
-                onPressed: Machine.open("vpn")
-            }
-            NativePanelWord {
-                useFolioLabelSize: true
-                id: bluetoothWord
-                panelId: "omarchy.bluetooth"
-                bar: panelBar
-                registry: line.hostBar.barWidgetRegistry
-                visible: Machine.bluetooth !== null
-                anchors.verticalCenter: parent.verticalCenter
-                screen: line.screen
-                text: "bt " + (Machine.bluetooth?.count ?? "")
-                onHoveredChanged: line.say(bluetoothWord, Machine.bluetooth?.detail ?? "")
-            }
-            NativePanelWord {
-                id: screenWord
-                panelId: "omarchy.monitor"
-                bar: panelBar
-                registry: line.hostBar.barWidgetRegistry
-                useFolioLabelSize: true
-                anchors.verticalCenter: parent.verticalCenter
-                screen: line.screen
-                link: true
-                text: "screen"
             }
             NativePanelWord {
                 useFolioLabelSize: true
