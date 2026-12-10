@@ -1,4 +1,8 @@
 singleton Desktop 1.0 Desktop.qml
 singleton Notices 1.0 Notices.qml
 singleton Players 1.0 Players.qml
+singleton Sound 1.0 Sound.qml
+singleton Machine 1.0 Machine.qml
 Surface 1.0 Surface.qml
+Tray 1.0 Tray.qml
+TrayMenu 1.0 TrayMenu.qml

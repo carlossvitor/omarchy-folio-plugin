@@ -11,9 +11,18 @@ Item {
     property var manifest: null
     property var pluginRegistry: null
     property var barWidgetRegistry: null
+    property bool folioActive: false
+
+    FileView {
+        path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/current/theme.name"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.folioActive = text().trim() === "folio"
+    }
 
     Variants {
-        model: Quickshell.screens
+        model: root.folioActive ? Quickshell.screens : []
         delegate: Page {
             required property var modelData
             screen: modelData

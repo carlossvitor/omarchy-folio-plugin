@@ -6,6 +6,7 @@ DeskState 1.0 DeskState.qml
 DotView 1.0 DotView.qml
 Small 1.0 Small.qml
 Page 1.0 Page.qml
+TopLine 1.0 TopLine.qml
 Picture 1.0 Picture.qml
 Orbit 1.0 Orbit.qml
 Dial 1.0 Dial.qml

@@ -18,5 +18,8 @@ systemctl --user disable --now folio-omarchy.service 2>/dev/null || true
 omarchy plugin disable carlos.folio-views 2>/dev/null || true
 omarchy bar use omarchy.bar
 omarchy plugin enable carlos.folio-original
+install -Dm755 "$plugin_dir/theme-bar-hook" "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/hooks/theme-set.d/90-folio-bar"
+current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)
+"${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/hooks/theme-set.d/90-folio-bar" "$current_theme"
 
-echo "Visões originais do Folio ativadas no shell do Omarchy."
+echo "Folio configurado para aparecer apenas com o tema folio."

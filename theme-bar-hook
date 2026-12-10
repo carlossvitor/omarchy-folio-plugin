@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Omarchy passes the selected theme name as $1 to theme-set hooks.
+case "${1:-}" in
+    folio)
+        omarchy bar use carlos.folio-original
+        ;;
+    *)
+        current=$(omarchy-shell shell listShellConfig | jq -r '.bar.id // "omarchy.bar"')
+        if [[ "$current" == "carlos.folio-original" ]]; then
+            omarchy bar use omarchy.bar
+        fi
+        ;;
+esac
