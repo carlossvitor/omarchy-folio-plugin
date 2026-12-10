@@ -201,6 +201,7 @@ Surface {
         }
         spacing: 26 * line.u
         Row {
+            id: songGroup
             visible: line.player !== null
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10 * line.u
@@ -229,7 +230,8 @@ Surface {
                 screen: line.screen
                 link: true
                 // Gives way first when the line is short of room.
-                width: Math.max(0, Math.min(implicitWidth, 300 * line.u, line.room - rest.width - status.spacing - playWord.width - 40 * line.u))
+                width: Math.max(0, Math.min(implicitWidth, 300 * line.u, line.room - rest.width - status.spacing - playWord.width - 40 * line.u
+                    - (line.player?.isPlaying ? indicatorZone.width + songGroup.spacing : 0)))
                 elide: Text.ElideRight
                 text: line.player?.trackTitle || line.player?.identity || ""
                 onPressed: event => {
@@ -240,6 +242,13 @@ Surface {
                     else
                         line.player.togglePlaying();
                 }
+            }
+            Item {
+                id: musicIndicatorSlot
+                visible: line.player?.isPlaying ?? false
+                anchors.verticalCenter: parent.verticalCenter
+                width: visible ? indicatorZone.width : 0
+                height: line.height
             }
         }
         // Everything but the song, which is the part that can shrink.
@@ -252,30 +261,38 @@ Surface {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6 * line.u
                 Item {
-                    id: indicatorZone
+                    id: trayIndicatorSlot
+                    visible: !(line.player?.isPlaying ?? false)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(22 * line.u, indicatorWidget.implicitWidth)
+                    width: visible ? indicatorZone.width : 0
                     height: line.height
-                    HoverHandler {
-                        onHoveredChanged: {
-                            if (indicatorWidget.item)
-                                indicatorWidget.item.setIndicatorAreaHovered(hovered);
+                    Item {
+                        id: indicatorZone
+                        parent: line.player?.isPlaying ? musicIndicatorSlot : trayIndicatorSlot
+                        anchors.centerIn: parent
+                        width: Math.max(22 * line.u, indicatorWidget.implicitWidth)
+                        height: line.height
+                        HoverHandler {
+                            onHoveredChanged: {
+                                if (indicatorWidget.item)
+                                    indicatorWidget.item.setIndicatorAreaHovered(hovered);
+                            }
                         }
-                    }
-                    Loader {
-                        id: indicatorWidget
-                        anchors.verticalCenter: parent.verticalCenter
-                        Component.onCompleted: {
-                            setSource("file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
-                                + "/shell/plugins/bar/widgets/Indicators.qml", {
-                                bar: indicatorBar,
-                                moduleName: "omarchy.indicators",
-                                fixedEdge: "start",
-                                settings: {
-                                    items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
-                                    alwaysShow: false
-                                }
-                            });
+                        Loader {
+                            id: indicatorWidget
+                            anchors.verticalCenter: parent.verticalCenter
+                            Component.onCompleted: {
+                                setSource("file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
+                                    + "/shell/plugins/bar/widgets/Indicators.qml", {
+                                    bar: indicatorBar,
+                                    moduleName: "omarchy.indicators",
+                                    fixedEdge: "start",
+                                    settings: {
+                                        items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
+                                        alwaysShow: false
+                                    }
+                                });
+                            }
                         }
                     }
                 }
