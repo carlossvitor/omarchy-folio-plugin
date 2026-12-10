@@ -21,7 +21,7 @@ Item {
     }
     ShaderEffect {
         property real time: RingState.time
-        property real cell: ring.dot
+        property real cell: ring.flightDot
         property real nowGain: RingState.nowGain
         property real wasGain: RingState.wasGain
         property real corner: Desktop.windowCorner

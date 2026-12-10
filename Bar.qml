@@ -48,9 +48,9 @@ Item {
 
     function indicatorWidgets() {
         const items = [];
-        for (const footer of footers.instances) {
-            if (footer.indicatorItem)
-                items.push(footer.indicatorItem);
+        for (const line of lines.instances) {
+            if (line.indicatorItem)
+                items.push(line.indicatorItem);
         }
         return items;
     }

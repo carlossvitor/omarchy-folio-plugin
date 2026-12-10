@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Networking
 import qs.Ui as OmarchyUi
+import qs.Commons as OmarchyCommons
 import "RailLogic.js" as RailLogic
 import "Logic.js" as Logic
 import "platform"
@@ -19,6 +20,9 @@ Surface {
     readonly property var wifiDevices: Networking.devices.values
     readonly property var wifiDevice: wifiDevices.find(device => device.type === DeviceType.Wifi) ?? null
     readonly property bool wifiConnected: wifiDevices.some(device => device.connected)
+    readonly property var indicatorItem: indicatorWidget.item
+    property bool indicatorExpanded: false
+    property var indicatorTipTarget: null
     property string tip: ""
     property real tipX: 0
     // Where a camera housing cuts into the top of the screen, if it does. Nothing
@@ -31,6 +35,15 @@ Surface {
         const word = panelWords.find(word => word.visible && (word.panelId === pluginId || word.alternatePanelId === pluginId));
         return word ? word.panelFor(pluginId) : null;
     }
+
+    function syncIndicators() {
+        if (indicatorWidget.item)
+            indicatorWidget.item.settings = {
+                items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
+                alwaysShow: indicatorExpanded
+            };
+    }
+    onIndicatorExpandedChanged: syncIndicators()
 
     OmarchyUi.PluginBarApi {
         id: panelBar
@@ -51,6 +64,32 @@ Surface {
             if (line.hostBar.activePanel === panel)
                 line.hostBar.activePanel = null;
         }
+        _run: command => Quickshell.execDetached(["sh", "-c", command])
+    }
+
+    OmarchyUi.PluginBarApi {
+        id: indicatorBar
+        pluginId: "carlos.folio-original"
+        moduleName: "omarchy.indicators"
+        shell: line.hostBar.shell
+        foreground: Theme.fg
+        barForeground: Theme.fg
+        background: Theme.bg
+        urgent: Theme.signal
+        fontFamily: OmarchyCommons.Style.font.family
+        barSize: Math.round(line.height)
+        _showTooltip: (target, label) => {
+            line.indicatorTipTarget = target;
+            line.tip = label;
+            line.tipX = target.mapToItem(null, target.width / 2, 0).x;
+        }
+        _hideTooltip: target => {
+            if (line.indicatorTipTarget === target) {
+                line.indicatorTipTarget = null;
+                line.tip = "";
+            }
+        }
+        _moduleWidgets: id => id === "omarchy.indicators" ? line.hostBar.indicatorWidgets() : []
         _run: command => Quickshell.execDetached(["sh", "-c", command])
     }
 
@@ -261,6 +300,38 @@ Surface {
                         return;
                     turned -= notches * 120;
                     Sound.setVolume(Math.max(0, Math.min(Sound.loudest, Math.round(Sound.volume * 100 + notches * 2) / 100)));
+                }
+            }
+            Row {
+                id: indicatorTray
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6 * line.u
+                Small {
+                    id: indicatorArrow
+                    anchors.verticalCenter: parent.verticalCenter
+                    useFolioLabelSize: true
+                    screen: line.screen
+                    link: true
+                    lit: line.indicatorExpanded
+                    text: line.indicatorExpanded ? "^" : "v"
+                    onPressed: line.indicatorExpanded = !line.indicatorExpanded
+                }
+                Loader {
+                    id: indicatorWidget
+                    anchors.verticalCenter: parent.verticalCenter
+                    onLoaded: line.syncIndicators()
+                    Component.onCompleted: {
+                        setSource("file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
+                            + "/shell/plugins/bar/widgets/Indicators.qml", {
+                            bar: indicatorBar,
+                            moduleName: "omarchy.indicators",
+                            fixedEdge: "start",
+                            settings: {
+                                items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
+                                alwaysShow: false
+                            }
+                        });
+                    }
                 }
             }
             NativePanelWord {
