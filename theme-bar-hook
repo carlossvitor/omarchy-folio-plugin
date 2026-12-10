@@ -8,7 +8,7 @@ case "${1:-}" in
         ;;
     *)
         current=$(omarchy-shell shell listShellConfig | jq -r '.bar.id // "omarchy.bar"')
-        if [[ "$current" == "carlos.folio-original" ]]; then
+        if [[ "$current" == "carlos.folio-original" || "$current" == "folio.empty-bar" ]]; then
             omarchy bar use omarchy.bar
         fi
         ;;
