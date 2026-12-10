@@ -8,7 +8,7 @@ Small {
     property var secondaryAction: null
     property var pixelRows: []
     property bool pixelCrossedOut: false
-    readonly property int pixelCell: Math.max(2, Math.round(font.pixelSize / 8))
+    readonly property int pixelCell: Math.max(1, Math.round(font.pixelSize / 12))
     property url panelSource: ""
     property var panelSettings: ({})
     readonly property var nativePanel: registeredPanel.item ?? unplacedPanel.item
@@ -36,8 +36,12 @@ Small {
             }
             if (word.pixelCrossedOut) {
                 ctx.fillStyle = Theme.signal;
-                for (let i = 0; i < Math.min(word.pixelRows.length, word.pixelRows[0].length); i++)
-                    ctx.fillRect(i * word.pixelCell, i * word.pixelCell, word.pixelCell, word.pixelCell);
+                const x = width - 3 * word.pixelCell;
+                const y = height - 3 * word.pixelCell;
+                for (let i = 0; i < 3; i++) {
+                    ctx.fillRect(x + i * word.pixelCell, y + i * word.pixelCell, word.pixelCell, word.pixelCell);
+                    ctx.fillRect(x + (2 - i) * word.pixelCell, y + i * word.pixelCell, word.pixelCell, word.pixelCell);
+                }
             }
         }
         Connections {

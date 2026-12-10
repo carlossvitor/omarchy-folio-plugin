@@ -2,7 +2,7 @@
 
 Este projeto porta a **página original** do Folio, suas cinco visões (Words, Orbit, Dial, Numeral e Plate) e a linha superior original para o `omarchy-shell`. Não inicia uma segunda instância do Quickshell. A linha superior usa as palavras e a disposição do Folio; Wi-Fi, Bluetooth, áudio, tela e bateria abrem os painéis nativos do Omarchy.
 
-Na extremidade direita da linha superior, a ordem é Bluetooth, tela, volume, Wi-Fi e bateria. Bluetooth e tela usam ícones pixelados no lugar dos rótulos; o ícone do Bluetooth fica apagado e recebe um X quando o adaptador está desligado. Os ícones continuam abrindo os painéis nativos ao clicar.
+Na extremidade direita da linha superior, a ordem é Bluetooth, tela, volume, Wi-Fi e bateria. Bluetooth e tela usam ícones pequenos e discretos no lugar dos rótulos; o Bluetooth recebe um pequeno X no canto quando o adaptador está desligado. Os ícones continuam abrindo os painéis nativos ao clicar.
 
 ## Instalação limpa no G14
 

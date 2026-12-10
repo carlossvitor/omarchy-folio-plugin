@@ -234,18 +234,18 @@ Surface {
                 visible: Machine.bluetooth !== null
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
-                lit: Machine.bluetooth?.enabled ?? false
+                lit: false
                 text: ""
                 pixelRows: [
-                    "....#....",
-                    "....##...",
-                    "..#.#.#..",
-                    "...###...",
-                    "....#....",
-                    "...###...",
-                    "..#.#.#..",
-                    "....##...",
-                    "....#...."
+                    "..#..",
+                    "..##.",
+                    ".#.#.",
+                    "..##.",
+                    "..#..",
+                    "..##.",
+                    ".#.#.",
+                    "..##.",
+                    "..#.."
                 ]
                 pixelCrossedOut: !Machine.bluetooth?.enabled
                 onHoveredChanged: line.say(bluetoothWord, Machine.bluetooth?.detail ?? "")
@@ -258,17 +258,16 @@ Surface {
                 useFolioLabelSize: true
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
+                lit: false
                 text: ""
                 pixelRows: [
-                    "#########",
-                    "#.......#",
-                    "#.#####.#",
-                    "#.#...#.#",
-                    "#.#...#.#",
-                    "#.#####.#",
-                    "#.......#",
-                    "####.####",
-                    "...###..."
+                    "#######",
+                    "#.....#",
+                    "#.....#",
+                    "#.....#",
+                    "#######",
+                    "...#...",
+                    "..###.."
                 ]
                 onHoveredChanged: line.say(screenWord, "Tela")
             }
