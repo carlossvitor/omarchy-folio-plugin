@@ -10,8 +10,6 @@ Surface {
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
     readonly property bool bare: !Desktop.windows.some(w => w.workspace === page.here)
-    readonly property var windowAreas: Desktop.windows.filter(w =>
-        w.workspace === page.here && w.visible && w.width > 0 && w.height > 0)
     readonly property var waiting: Object.keys(Desktop.waitingSince).map(desk => ({
                 name: Logic.deskName(Desktop.windows, desk).replace(/ \+\d+$/, ""),
                 desk: desk,
@@ -35,7 +33,7 @@ Surface {
             ShellState.showMissed(screen);
     }
     readonly property string view: wind.GraphicsInfo.api === GraphicsInfo.Software ? "words" : ShellState.view
-    readonly property bool worded: view === "words"
+    readonly property bool worded: bare && view === "words"
     readonly property bool sung: Lyrics.lines.length > 0 && Media.player !== null
     anchors {
         left: true
@@ -243,7 +241,7 @@ Surface {
     Item {
         id: views
         anchors.fill: parent
-        opacity: page.view !== "words" ? 1 : 0
+        opacity: page.bare && page.view !== "words" ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
@@ -257,7 +255,7 @@ Surface {
             sourceComponent: Orbit {
                 screen: page.screen
                 here: page.here
-                live: true
+                live: page.bare
             }
         }
         Loader {
@@ -266,7 +264,7 @@ Surface {
             sourceComponent: Dial {
                 screen: page.screen
                 here: page.here
-                live: true
+                live: page.bare
             }
         }
         Loader {
@@ -275,7 +273,7 @@ Surface {
             sourceComponent: Numeral {
                 screen: page.screen
                 here: page.here
-                live: true
+                live: page.bare
             }
         }
         Loader {
@@ -284,64 +282,8 @@ Surface {
             sourceComponent: Plate {
                 screen: page.screen
                 here: page.here
-                live: true
+                live: page.bare
             }
-        }
-    }
-    // The wallpaper stays alive in the gaps, but its dots do not shine through
-    // translucent windows or the narrow strip above the footer.
-    Rectangle {
-        visible: !page.bare
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: 110 * page.u
-        gradient: Gradient {
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.3; color: "#000000" }
-        }
-    }
-    // When windows are open, fade the wallpaper at the screen perimeter too.
-    // The active-window ring is drawn later and remains legible.
-    Rectangle {
-        visible: !page.bare
-        anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: 110 * page.u
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#000000" }
-            GradientStop { position: 0.55; color: "#000000" }
-            GradientStop { position: 1; color: "transparent" }
-        }
-    }
-    Rectangle {
-        visible: !page.bare
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-        width: 56 * page.u
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#000000" }
-            GradientStop { position: 0.4; color: "#000000" }
-            GradientStop { position: 1; color: "transparent" }
-        }
-    }
-    Rectangle {
-        visible: !page.bare
-        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-        width: 56 * page.u
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.6; color: "#000000" }
-            GradientStop { position: 1; color: "#000000" }
-        }
-    }
-    Repeater {
-        model: page.windowAreas
-        Rectangle {
-            required property var modelData
-            x: modelData.x - page.screen.geometry.x
-            y: modelData.y - page.screen.geometry.y
-            width: modelData.width
-            height: modelData.height
-            color: "#000000"
         }
     }
     Rectangle {
