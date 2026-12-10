@@ -108,6 +108,7 @@ Surface {
 
     component FooterWord: NativePanelWord {
         required property string nativeName
+        anchors.verticalCenter: parent.verticalCenter
         bar: panelBar
         registry: line.hostBar.barWidgetRegistry
         screen: line.screen
