@@ -21,6 +21,16 @@ THEME_WATCH = '''  property bool folioTheme: false
   }
 
 '''
+REPLAY_ENTRY = '''
+    function showHistoryEntry(key: string): string {
+      if (!service.folioTheme || !/^[A-Za-z0-9_-]{1,120}$/.test(key)) return "none"
+      var entry = service.currentHistory().find(function(row) { return row.key === key })
+      if (!entry) return "none"
+      if (service.liveCount() >= service.maxLiveNotifications) return "full"
+      service.restoreRows([entry], true)
+      return "ok"
+    }
+'''
 
 
 def run(*args):
@@ -36,7 +46,7 @@ def patched_service(text):
     top_anchor = "        anchors.top: parent.top\n        anchors.topMargin: surface.margins.top\n"
     if text.count(shell_property) != 1 or text.count(top_anchor) != 1:
         raise ValueError("a versão instalada do painel de notificações tem outro layout")
-    return text.replace(shell_property, shell_property + "\n" + THEME_WATCH).replace(
+    code = text.replace(shell_property, shell_property + "\n" + THEME_WATCH).replace(
         top_anchor,
         "        anchors.top: service.folioTheme ? undefined : parent.top\n"
         "        anchors.bottom: service.folioTheme ? parent.bottom : undefined\n"
@@ -44,6 +54,12 @@ def patched_service(text):
         "        anchors.bottomMargin: Math.ceil(60 * Math.min(1, surface.screen.height / 1440))\n"
         "                              + Math.max(8, Number(Style.gapsOut) || 0)\n",
     )
+    ipc_target = '    target: "notifications"\n'
+    if code.count(ipc_target) == 1 and all(name in code for name in (
+        "function currentHistory(", "function restoreRows(", "function liveCount(", "maxLiveNotifications"
+    )):
+        code = code.replace(ipc_target, ipc_target + REPLAY_ENTRY)
+    return code
 
 
 def install_clone():
