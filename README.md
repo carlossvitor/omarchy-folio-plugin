@@ -30,7 +30,11 @@ O rodapé do Folio mostra cidade, data e hora. Para definir a cidade na primeira
 
 No rodapé, clique na cidade para abrir o painel de clima, na data para abrir o calendário e na hora para abrir o relógio mundial Elsewhen. Os painéis são os da versão do Omarchy instalada e abrem acima do rodapé. O painel de clima usa a localização configurada no próprio Omarchy.
 
-Ao lado do volume, a seta abre os indicadores nativos de Stay Awake, Night Light, lembretes e gravação de tela. Os que estão ativos continuam visíveis quando a seta está fechada. Clique em um ícone para usar a mesma ação da barra padrão do Omarchy. O rodapé mantém apenas cidade, data, hora, MISSED e QUIET.
+Ao lado dos ícones do tray, os indicadores nativos de Stay Awake, Night Light, lembretes e gravação de tela aparecem quando estão ativos. Passe o mouse pelo espaço ao lado para revelar os desligados. Clique em um ícone para usar a mesma ação da barra padrão do Omarchy. O rodapé mantém apenas cidade, data, hora, MISSED e QUIET.
+
+O segundo clique em bateria abre Screen, com a seção **GPU MODE**: Integrated, Hybrid e Smart. Ela lê o modo atual com `cardwire get` e muda o modo com `cardwire set`. A seção usa uma cópia do painel Screen do Omarchy Quattro, sob a licença MIT original em `screen/LICENSE.omarchy`.
+
+Ao executar `activate.sh`, a instalação também substitui atalhos antigos do G14 que apontam diretamente para `amdgpu_bl1` por `omarchy-brightness-display`, guardando um backup em `~/.local/state/folio-omarchy/backups/`. Se esses atalhos antigos não existirem, os arquivos de atalhos não são alterados.
 
 ## Fundo e janelas
 

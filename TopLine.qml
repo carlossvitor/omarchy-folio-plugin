@@ -21,7 +21,6 @@ Surface {
     readonly property var wifiDevice: wifiDevices.find(device => device.type === DeviceType.Wifi) ?? null
     readonly property bool wifiConnected: wifiDevices.some(device => device.connected)
     readonly property var indicatorItem: indicatorWidget.item
-    property bool indicatorExpanded: false
     property var indicatorTipTarget: null
     property string tip: ""
     property real tipX: 0
@@ -35,15 +34,6 @@ Surface {
         const word = panelWords.find(word => word.visible && (word.panelId === pluginId || word.alternatePanelId === pluginId));
         return word ? word.panelFor(pluginId) : null;
     }
-
-    function syncIndicators() {
-        if (indicatorWidget.item)
-            indicatorWidget.item.settings = {
-                items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
-                alwaysShow: indicatorExpanded
-            };
-    }
-    onIndicatorExpandedChanged: syncIndicators()
 
     OmarchyUi.PluginBarApi {
         id: panelBar
@@ -257,12 +247,45 @@ Surface {
             id: rest
             anchors.verticalCenter: parent.verticalCenter
             spacing: status.spacing
-            Tray {
+            Row {
+                id: trayGroup
                 anchors.verticalCenter: parent.verticalCenter
-                screen: line.screen
-                onTipped: (text, x) => {
-                    line.tip = text;
-                    line.tipX = x;
+                spacing: 6 * line.u
+                Tray {
+                    anchors.verticalCenter: parent.verticalCenter
+                    screen: line.screen
+                    onTipped: (text, x) => {
+                        line.tip = text;
+                        line.tipX = x;
+                    }
+                }
+                Item {
+                    id: indicatorZone
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(22 * line.u, indicatorWidget.implicitWidth)
+                    height: line.height
+                    HoverHandler {
+                        onHoveredChanged: {
+                            if (indicatorWidget.item)
+                                indicatorWidget.item.setIndicatorAreaHovered(hovered);
+                        }
+                    }
+                    Loader {
+                        id: indicatorWidget
+                        anchors.verticalCenter: parent.verticalCenter
+                        Component.onCompleted: {
+                            setSource("file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
+                                + "/shell/plugins/bar/widgets/Indicators.qml", {
+                                bar: indicatorBar,
+                                moduleName: "omarchy.indicators",
+                                fixedEdge: "start",
+                                settings: {
+                                    items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
+                                    alwaysShow: false
+                                }
+                            });
+                        }
+                    }
                 }
             }
             Small {
@@ -302,38 +325,6 @@ Surface {
                     Sound.setVolume(Math.max(0, Math.min(Sound.loudest, Math.round(Sound.volume * 100 + notches * 2) / 100)));
                 }
             }
-            Row {
-                id: indicatorTray
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 6 * line.u
-                Small {
-                    id: indicatorArrow
-                    anchors.verticalCenter: parent.verticalCenter
-                    useFolioLabelSize: true
-                    screen: line.screen
-                    link: true
-                    lit: line.indicatorExpanded
-                    text: line.indicatorExpanded ? "^" : "v"
-                    onPressed: line.indicatorExpanded = !line.indicatorExpanded
-                }
-                Loader {
-                    id: indicatorWidget
-                    anchors.verticalCenter: parent.verticalCenter
-                    onLoaded: line.syncIndicators()
-                    Component.onCompleted: {
-                        setSource("file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
-                            + "/shell/plugins/bar/widgets/Indicators.qml", {
-                            bar: indicatorBar,
-                            moduleName: "omarchy.indicators",
-                            fixedEdge: "start",
-                            settings: {
-                                items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
-                                alwaysShow: false
-                            }
-                        });
-                    }
-                }
-            }
             NativePanelWord {
                 useFolioLabelSize: true
                 id: netWord
@@ -354,6 +345,8 @@ Surface {
                 id: batteryWord
                 panelId: "omarchy.power"
                 alternatePanelId: "omarchy.monitor"
+                alternatePanelSource: "file://" + Theme.configHome
+                    + "/omarchy/plugins/carlos.folio-original/screen/Panel.qml"
                 bar: panelBar
                 registry: line.hostBar.barWidgetRegistry
                 visible: Machine.battery !== null

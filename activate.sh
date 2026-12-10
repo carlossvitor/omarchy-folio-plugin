@@ -99,3 +99,5 @@ fi
 if python3 "$plugin_dir/place-notifications.py"; then
     echo "Notificações configuradas para aparecer no canto inferior direito com o tema folio."
 fi
+
+python3 "$plugin_dir/fix-brightness-bindings.py"

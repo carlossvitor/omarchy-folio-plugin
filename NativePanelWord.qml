@@ -7,6 +7,7 @@ Small {
     required property var registry
     property var secondaryAction: null
     property string alternatePanelId: ""
+    property url alternatePanelSource: ""
     property url panelSource: ""
     property var panelSettings: ({})
     readonly property var nativePanel: registeredPanel.item ?? unplacedPanel.item
@@ -75,7 +76,7 @@ Small {
         anchors.fill: parent
         z: -1
         opacity: 0
-        active: word.visible && word.alternatePanelId !== ""
+        active: word.visible && word.alternatePanelId !== "" && !String(word.alternatePanelSource)
         sourceComponent: word.alternateEntry?.component ?? null
         onLoaded: item.bar = word.bar
     }
@@ -85,9 +86,14 @@ Small {
         anchors.fill: parent
         z: -1
         opacity: 0
-        active: word.visible && word.alternatePanelId !== "" && !word.alternateEntry?.component
-        source: word.alternateEntry?.metadata?.firstParty && word.alternateEntry.metadata.sourceDir
-            ? "file://" + word.alternateEntry.metadata.sourceDir + "/Panel.qml" : ""
-        onLoaded: item.bar = word.bar
+        active: word.visible && word.alternatePanelId !== ""
+            && (String(word.alternatePanelSource) !== "" || !word.alternateEntry?.component)
+        source: String(word.alternatePanelSource) || (word.alternateEntry?.metadata?.firstParty && word.alternateEntry.metadata.sourceDir
+            ? "file://" + word.alternateEntry.metadata.sourceDir + "/Panel.qml" : "")
+        onLoaded: {
+            item.bar = word.bar;
+            if (String(word.alternatePanelSource) && "anchorItem" in item)
+                item.anchorItem = word;
+        }
     }
 }
