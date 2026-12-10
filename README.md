@@ -38,7 +38,7 @@ Ao executar `activate.sh`, a instalação também substitui atalhos antigos do G
 
 ## Fundo e janelas
 
-A visão selecionada, Orbit, Dial, Numeral, Plate ou Words, continua desenhada nos espaços livres entre as janelas. A área sob cada janela fica preta para que os pontos não apareçam através das janelas transparentes; a faixa acima do rodapé também escurece. Em Words, a letra sincronizada acompanha a música mesmo com janelas abertas. Com o tema Folio ativo, a janela em foco permanece opaca e as outras usam 72% de opacidade. O plugin salva os valores anteriores do Hyprland por sessão e os restaura ao trocar de tema. A alteração é aplicada quando o serviço do plugin lê a mudança de tema ou inicia após o login.
+A visão selecionada, Orbit, Dial, Numeral, Plate ou Words, continua desenhada nos espaços livres entre as janelas. A área sob cada janela fica preta para que os pontos não apareçam através das janelas transparentes; a faixa acima do rodapé, o topo e as laterais também escurecem gradualmente quando há janelas abertas. Em Words, a letra sincronizada acompanha a música mesmo com janelas abertas. Com o tema Folio ativo, a janela em foco permanece opaca e as outras usam 72% de opacidade. O plugin salva os valores anteriores do Hyprland por sessão e os restaura ao trocar de tema. A alteração é aplicada quando o serviço do plugin lê a mudança de tema ou inicia após o login.
 
 Ao lado de **QUIET**, clique em **MISSED** para consultar até dez notificações recentes do histórico local do Omarchy, incluindo as recebidas durante o modo silencioso.
 Clique em uma notificação da lista para reabri-la como cartão, com as ações que o Omarchy ainda consegue oferecer. Essa opção usa a cópia do serviço preparada por `activate.sh`.

@@ -299,6 +299,40 @@ Surface {
             GradientStop { position: 0.3; color: "#000000" }
         }
     }
+    // When windows are open, fade the wallpaper at the screen perimeter too.
+    // The active-window ring is drawn later and remains legible.
+    Rectangle {
+        visible: !page.bare
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        height: 110 * page.u
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#000000" }
+            GradientStop { position: 0.55; color: "#000000" }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+    Rectangle {
+        visible: !page.bare
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        width: 56 * page.u
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#000000" }
+            GradientStop { position: 0.4; color: "#000000" }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+    Rectangle {
+        visible: !page.bare
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 56 * page.u
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 0.6; color: "#000000" }
+            GradientStop { position: 1; color: "#000000" }
+        }
+    }
     Repeater {
         model: page.windowAreas
         Rectangle {
