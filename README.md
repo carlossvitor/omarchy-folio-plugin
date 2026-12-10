@@ -14,7 +14,7 @@ fi
 bash ~/.config/omarchy/plugins/carlos.folio-original/activate.sh
 ```
 
-O passo de ativação decodifica os shaders originais e instala o hook `theme-set.d/90-folio-bar`. Ele desativa o serviço Folio anterior e guarda uma cópia da barra vazia, dos hooks antigos e do script que podia reativá-los em `~/.local/state/folio-omarchy/legacy-bar.*`. Quando o tema ativo é `folio`, o hook usa a barra Folio. Ao escolher outro tema, volta à barra padrão do Omarchy. A página também só é desenhada enquanto `folio` estiver selecionado.
+O passo de ativação decodifica os shaders originais, prepara a fonte Departure Mono fornecida com o plugin e instala o hook `theme-set.d/90-folio-bar`. Ele desativa o serviço Folio anterior e guarda uma cópia da barra vazia, dos hooks antigos e do script que podia reativá-los em `~/.local/state/folio-omarchy/legacy-bar.*`. Quando o tema ativo é `folio`, o hook usa a barra Folio. Ao escolher outro tema, volta à barra padrão do Omarchy. A página também só é desenhada enquanto `folio` estiver selecionado.
 
 As visões e a exibição da barra foram testadas no G14. Para atualizar uma instalação existente e retirar a integração antiga, rode:
 

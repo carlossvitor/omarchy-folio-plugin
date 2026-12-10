@@ -14,7 +14,11 @@ QtObject {
     readonly property color dim: colors.dim || "#8b877d"
     readonly property color faint: colors.surface_alt || "#343330"
     readonly property color signal: colors.red || "#ff4a2b"
-    readonly property string mono: "Departure Mono"
+    readonly property string mono: departureMono.name || "Departure Mono"
+    property FontLoader departureMonoFont: FontLoader {
+        id: departureMono
+        source: Qt.resolvedUrl("DepartureMono-Regular.otf")
+    }
     readonly property string serif: "Newsreader"
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
     readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
@@ -29,7 +33,7 @@ QtObject {
         return !screen || screen.height >= 1300 ? 22 : 11;
     }
     function folioLabelScale(screen): real {
-        if (screen?.name !== "eDP-1")
+        if (!screen?.name?.startsWith("eDP-"))
             return 1;
         const scale = Hyprland.monitors.values.find(monitor => monitor.name === screen.name)?.scale ?? 2;
         return scale > 0 ? 2 / scale : 1;

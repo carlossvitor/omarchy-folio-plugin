@@ -15,6 +15,10 @@ for shader in Picture Dither Numeral Plate; do
     mv -- "$plugin_dir/$shader.frag.qsb.tmp" "$plugin_dir/$shader.frag.qsb"
 done
 
+font="$plugin_dir/DepartureMono-Regular.otf"
+base64 -d "$font.gz.b64" | gzip -d > "$font.tmp"
+mv -- "$font.tmp" "$font"
+
 omarchy plugin validate "$plugin_dir"
 systemctl --user disable --now folio-bar-reconcile.timer folio-bar-resync.path 2>/dev/null || true
 systemctl --user stop folio-bar-reconcile.service folio-bar-resync.service folio-omarchy.service 2>/dev/null || true
