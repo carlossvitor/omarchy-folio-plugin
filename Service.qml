@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // The original Folio Page runs inside Omarchy's Quickshell process.
 Item {
