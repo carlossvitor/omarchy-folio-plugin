@@ -10,6 +10,7 @@ NativePanelWord 1.0 NativePanelWord.qml
 Page 1.0 Page.qml
 Ring 1.0 Ring.qml
 TopLine 1.0 TopLine.qml
+BottomLine 1.0 BottomLine.qml
 Picture 1.0 Picture.qml
 Orbit 1.0 Orbit.qml
 Dial 1.0 Dial.qml

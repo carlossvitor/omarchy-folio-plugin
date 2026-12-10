@@ -24,6 +24,10 @@ omarchy plugin update carlos.folio-original --yes &&
   omarchy restart shell
 ```
 
+O rodapé do Folio mostra cidade, data e hora. Para definir a cidade na primeira ativação, execute `FOLIO_CITY="Sua cidade" bash ~/.config/omarchy/plugins/carlos.folio-original/activate.sh`. O rodapé lê `place` ou `city` do `who.json` na pasta do plugin. O controle **QUIET** usa o mesmo modo silencioso do Omarchy.
+
+A ativação prepara uma cópia local do serviço de notificações da versão do Omarchy instalada. Essa cópia usa o canto inferior direito no tema Folio e a posição padrão nos outros temas. Execute `activate.sh` novamente depois de atualizar o Omarchy para atualizar a cópia. Para voltar ao serviço de notificações fornecido com o Omarchy, rode `omarchy plugin enable omarchy.notifications` e reinicie o shell.
+
 Se a barra não carregar, restaure a barra com `omarchy bar use omarchy.bar` e consulte `qs log -p "$OMARCHY_PATH/shell" --tail 100 --no-color`.
 
 Para trocar de visão após ativar:

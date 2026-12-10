@@ -14,6 +14,7 @@ Item {
     property var barWidgetRegistry: null
     property var barConfig: ({})
     property var activePanel: null
+    readonly property var notifications: shell?.firstPartyServiceFor?.("omarchy.notifications") ?? null
 
     function panelFor(pluginId) {
         const ordered = [ ...lines.instances ].sort((a, b) =>
@@ -59,6 +60,15 @@ Item {
             required property var modelData
             screen: modelData
             hostBar: root
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        delegate: BottomLine {
+            required property var modelData
+            screen: modelData
+            notifications: root.notifications
         }
     }
 

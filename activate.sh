@@ -10,6 +10,15 @@ plugin_dir="$config_dir/plugins/carlos.folio-original"
     exit 1
 }
 
+if [[ -n "${FOLIO_CITY:-}" ]]; then
+    who="$plugin_dir/who.json"
+    [[ -e "$who" ]] || printf '{}\n' > "$who"
+    jq --arg city "$FOLIO_CITY" '
+        if ((.place // "") == "" and (.city // "") == "") then .city = $city else . end
+    ' "$who" > "$who.tmp"
+    mv -- "$who.tmp" "$who"
+fi
+
 for shader in Picture Dither Numeral Plate Ring; do
     base64 -d "$plugin_dir/$shader.frag.qsb.b64" > "$plugin_dir/$shader.frag.qsb.tmp"
     mv -- "$plugin_dir/$shader.frag.qsb.tmp" "$plugin_dir/$shader.frag.qsb"
@@ -85,4 +94,8 @@ current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null 
 echo "Folio configurado para aparecer apenas com o tema folio."
 if [[ -n "$backup" ]]; then
     echo "Backup da integração antiga: $backup"
+fi
+
+if python3 "$plugin_dir/place-notifications.py"; then
+    echo "Notificações configuradas para aparecer no canto inferior direito com o tema folio."
 fi
