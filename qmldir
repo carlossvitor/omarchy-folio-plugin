@@ -7,6 +7,7 @@ DeskState 1.0 DeskState.qml
 DotView 1.0 DotView.qml
 Small 1.0 Small.qml
 NativePanelWord 1.0 NativePanelWord.qml
+NotificationHistory 1.0 NotificationHistory.qml
 Page 1.0 Page.qml
 Ring 1.0 Ring.qml
 TopLine 1.0 TopLine.qml

@@ -27,6 +27,7 @@ Surface {
         Region { item: weatherWord.visible && weatherWord.link ? weatherWord : null }
         Region { item: dateWord.link ? dateWord : null }
         Region { item: timeWord.link ? timeWord : null }
+        Region { item: historyWord.visible ? historyWord : null }
         Region { item: quietControl.visible ? quietControl : null }
     }
 
@@ -43,7 +44,7 @@ Surface {
         fontFamily: Theme.mono
         barSize: Math.round(line.height)
         activePopout: line.hostBar.activePanel
-        clickTargets: [...line.panelWords, quietControl]
+        clickTargets: [...line.panelWords, historyWord, quietControl]
         _requestPopout: panel => line.hostBar.setActivePanel(panel)
         _releasePopout: panel => {
             if (line.hostBar.activePanel === panel)
@@ -89,7 +90,7 @@ Surface {
     }
 
     Plate { around: where }
-    Plate { around: quietControl }
+    Plate { around: notificationControls }
 
     Row {
         id: where
@@ -120,47 +121,77 @@ Surface {
     }
 
     Row {
-        id: quietControl
+        id: notificationControls
         visible: !!line.notifications
-        function triggerPress(button) {
-            if (button === Qt.LeftButton)
-                line.notifications?.setDoNotDisturb(!line.quiet);
-        }
         anchors {
             right: parent.right
             rightMargin: 36 * line.u
             verticalCenter: parent.verticalCenter
         }
-        spacing: 12 * line.u
+        spacing: 38 * line.u
         Small {
+            id: historyWord
+            anchors.verticalCenter: parent.verticalCenter
             useFolioLabelSize: true
             screen: line.screen
-            lit: line.quiet
-            text: "quiet"
+            text: "missed"
+            link: true
+            lit: history.opened
+            onPressed: event => triggerPress(event.button)
+            function triggerPress(button) {
+                if (button === Qt.LeftButton)
+                    history.opened ? history.close() : history.open();
+            }
         }
-        Rectangle {
+        Item {
+            id: quietControl
             anchors.verticalCenter: parent.verticalCenter
-            width: 40 * line.u
-            height: 20 * line.u
-            radius: height / 2
-            color: "transparent"
-            border { width: 1; color: Theme.fg }
-            Rectangle {
-                x: line.quiet ? parent.width - width - 4 * line.u : 4 * line.u
-                anchors.verticalCenter: parent.verticalCenter
-                width: 12 * line.u
-                height: width
-                radius: width / 2
-                color: line.quiet ? Theme.signal : Theme.fg
-                Behavior on x { NumberAnimation { duration: 140 } }
+            width: quietLabel.implicitWidth
+            height: quietLabel.implicitHeight
+            function triggerPress(button) {
+                if (button === Qt.LeftButton)
+                    line.notifications?.setDoNotDisturb(!line.quiet);
+            }
+            Row {
+                id: quietLabel
+                spacing: 12 * line.u
+                Small {
+                    anchors.verticalCenter: parent.verticalCenter
+                    useFolioLabelSize: true
+                    screen: line.screen
+                    lit: line.quiet
+                    text: "quiet"
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 40 * line.u
+                    height: 20 * line.u
+                    radius: width / 2
+                    color: "transparent"
+                    border { width: 1; color: Theme.fg }
+                    Rectangle {
+                        x: line.quiet ? parent.width - width - 4 * line.u : 4 * line.u
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 12 * line.u
+                        height: width
+                        radius: width / 2
+                        color: line.quiet ? Theme.signal : Theme.fg
+                        Behavior on x { NumberAnimation { duration: 140 } }
+                    }
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: event => quietControl.triggerPress(event.button)
             }
         }
     }
 
-    MouseArea {
-        anchors.fill: quietControl
-        enabled: quietControl.visible
-        cursorShape: Qt.PointingHandCursor
-        onClicked: event => quietControl.triggerPress(event.button)
+    NotificationHistory {
+        id: history
+        anchorItem: historyWord
+        bar: panelBar
     }
+
 }
