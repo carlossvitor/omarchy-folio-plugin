@@ -205,6 +205,13 @@ Surface {
             visible: line.player !== null
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10 * line.u
+            Item {
+                id: musicIndicatorSlot
+                visible: line.player?.isPlaying ?? false
+                anchors.verticalCenter: parent.verticalCenter
+                width: visible ? indicatorZone.width : 0
+                height: line.height
+            }
             Small {
                 useFolioLabelSize: true
                 id: playWord
@@ -242,13 +249,6 @@ Surface {
                     else
                         line.player.togglePlaying();
                 }
-            }
-            Item {
-                id: musicIndicatorSlot
-                visible: line.player?.isPlaying ?? false
-                anchors.verticalCenter: parent.verticalCenter
-                width: visible ? indicatorZone.width : 0
-                height: line.height
             }
         }
         // Everything but the song, which is the part that can shrink.
