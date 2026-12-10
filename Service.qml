@@ -13,6 +13,13 @@ Item {
     property var barWidgetRegistry: null
     property bool folioActive: false
 
+    function applyWindowOpacity() {
+        Quickshell.execDetached(["bash",
+            (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config"))
+                + "/omarchy/plugins/carlos.folio-original/opacity.sh",
+            folioActive ? "on" : "off"]);
+    }
+
     Binding {
         target: RingState
         property: "enabled"
@@ -24,7 +31,10 @@ Item {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.folioActive = text().trim() === "folio"
+        onLoaded: {
+            root.folioActive = text().trim() === "folio";
+            root.applyWindowOpacity();
+        }
     }
 
     Variants {

@@ -33,7 +33,7 @@ Surface {
             ShellState.showMissed(screen);
     }
     readonly property string view: wind.GraphicsInfo.api === GraphicsInfo.Software ? "words" : ShellState.view
-    readonly property bool worded: bare && view === "words"
+    readonly property bool worded: view === "words"
     readonly property bool sung: Lyrics.lines.length > 0 && Media.player !== null
     anchors {
         left: true
@@ -241,7 +241,7 @@ Surface {
     Item {
         id: views
         anchors.fill: parent
-        opacity: page.bare && page.view !== "words" ? 1 : 0
+        opacity: page.view !== "words" ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
@@ -255,7 +255,7 @@ Surface {
             sourceComponent: Orbit {
                 screen: page.screen
                 here: page.here
-                live: page.bare
+                live: true
             }
         }
         Loader {
@@ -264,7 +264,7 @@ Surface {
             sourceComponent: Dial {
                 screen: page.screen
                 here: page.here
-                live: page.bare
+                live: true
             }
         }
         Loader {
@@ -273,7 +273,7 @@ Surface {
             sourceComponent: Numeral {
                 screen: page.screen
                 here: page.here
-                live: page.bare
+                live: true
             }
         }
         Loader {
@@ -282,7 +282,7 @@ Surface {
             sourceComponent: Plate {
                 screen: page.screen
                 here: page.here
-                live: page.bare
+                live: true
             }
         }
     }
