@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "carlos.folio-original",
   "name": "Folio original no Omarchy",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "author": "Carlos",
   "description": "Visões e linha superior originais do Folio dentro do shell do Omarchy",
   "kinds": ["service", "bar"],

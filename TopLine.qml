@@ -251,14 +251,6 @@ Surface {
                 id: trayGroup
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6 * line.u
-                Tray {
-                    anchors.verticalCenter: parent.verticalCenter
-                    screen: line.screen
-                    onTipped: (text, x) => {
-                        line.tip = text;
-                        line.tipX = x;
-                    }
-                }
                 Item {
                     id: indicatorZone
                     anchors.verticalCenter: parent.verticalCenter
@@ -285,6 +277,14 @@ Surface {
                                 }
                             });
                         }
+                    }
+                }
+                Tray {
+                    anchors.verticalCenter: parent.verticalCenter
+                    screen: line.screen
+                    onTipped: (text, x) => {
+                        line.tip = text;
+                        line.tipX = x;
                     }
                 }
             }
