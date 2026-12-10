@@ -15,6 +15,7 @@ done
 omarchy plugin validate "$plugin_dir"
 systemctl --user disable --now folio-bar-reconcile.timer folio-bar-resync.path 2>/dev/null || true
 systemctl --user disable --now folio-omarchy.service 2>/dev/null || true
+omarchy plugin disable carlos.folio-views 2>/dev/null || true
 omarchy bar use omarchy.bar
 omarchy plugin enable carlos.folio-original
 
