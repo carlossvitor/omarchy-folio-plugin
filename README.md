@@ -16,7 +16,7 @@ bash ~/.config/omarchy/plugins/carlos.folio-original/activate.sh
 
 O passo de ativação decodifica os shaders originais, desliga o serviço Folio anterior e instala o hook `theme-set.d/90-folio-bar`. Quando o tema ativo é `folio`, o hook usa a barra Folio; ao escolher outro tema, volta à barra padrão do Omarchy. A página também só é desenhada enquanto `folio` estiver selecionado.
 
-As visões foram testadas no G14; **a linha superior nova ainda não foi testada lá**. Se ela não carregar, restaure a barra com `omarchy bar use omarchy.bar` e consulte `qs log -p "$OMARCHY_PATH/shell" --tail 100 --no-color`.
+As visões e a exibição da barra foram testadas no G14. Para atualizar os painéis em uma instalação existente, rode `omarchy plugin update carlos.folio-original --yes` e `omarchy restart shell`. Se a barra não carregar, restaure a barra com `omarchy bar use omarchy.bar` e consulte `qs log -p "$OMARCHY_PATH/shell" --tail 100 --no-color`.
 
 Para trocar de visão após ativar:
 

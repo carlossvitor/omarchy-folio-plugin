@@ -5,6 +5,7 @@ singleton Lyrics 1.0 Lyrics.qml
 DeskState 1.0 DeskState.qml
 DotView 1.0 DotView.qml
 Small 1.0 Small.qml
+NativePanelWord 1.0 NativePanelWord.qml
 Page 1.0 Page.qml
 TopLine 1.0 TopLine.qml
 Picture 1.0 Picture.qml

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Networking
+import qs.Ui as OmarchyUi
 import "RailLogic.js" as RailLogic
 import "Logic.js" as Logic
 import "platform"
@@ -9,6 +10,8 @@ import "platform"
 Surface {
     id: line
     layer: "bar"
+    required property var hostBar
+    readonly property list<QtObject> panelWords: [volumeWord, netWord, bluetoothWord, screenWord, batteryWord]
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
     readonly property var desks: RailLogic.workspaceNames(Desktop.workspaces, screen.name, Desktop.occupied)
@@ -23,6 +26,33 @@ Surface {
     readonly property bool notched: notchRight > notchLeft
     // The room right of the housing, or the whole line where there is none.
     readonly property real room: (notched ? width - notchRight : width) - 2 * 36 * u
+
+    function panelFor(pluginId) {
+        const word = panelWords.find(word => word.panelId === pluginId && word.visible);
+        return word ? word.nativePanel : null;
+    }
+
+    OmarchyUi.PluginBarApi {
+        id: panelBar
+        pluginId: "carlos.folio-original"
+        moduleName: "carlos.folio-original"
+        shell: line.hostBar.shell
+        foreground: Theme.fg
+        barForeground: Theme.fg
+        background: Theme.bg
+        urgent: Theme.signal
+        fontFamily: Theme.mono
+        barSize: Math.round(line.height)
+        activePopout: line.hostBar.activePanel
+        clickTargets: line.panelWords
+        _requestPopout: panel => line.hostBar.setActivePanel(panel)
+        _releasePopout: panel => {
+            if (line.hostBar.activePanel === panel)
+                line.hostBar.activePanel = null;
+        }
+        _run: command => Quickshell.execDetached(["sh", "-c", command])
+    }
+
     function say(word, text: string): void {
         tip = word.hovered ? text : "";
         if (word.hovered)
@@ -195,18 +225,19 @@ Surface {
                     line.tipX = x;
                 }
             }
-            Small {
+            NativePanelWord {
+                id: volumeWord
+                panelId: "omarchy.audio"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
                 useFolioLabelSize: true
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
-                link: true
                 lit: !Sound.muted
                 text: Sound.available ? (Sound.muted ? "muted" : "vol " + Math.round(Sound.volume * 100)) : "vol —"
-                onPressed: event => {
-                    if (event.button === Qt.RightButton && Sound.available)
+                secondaryAction: () => {
+                    if (Sound.available)
                         Sound.setMuted(!Sound.muted);
-                    else
-                        Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.audio"]);
                 }
                 property real turned: 0
                 onWheeled: event => {
@@ -220,18 +251,19 @@ Surface {
                     Sound.setVolume(Math.max(0, Math.min(Sound.loudest, Math.round(Sound.volume * 100 + notches * 2) / 100)));
                 }
             }
-            Small {
+            NativePanelWord {
                 useFolioLabelSize: true
                 id: netWord
+                panelId: "omarchy.network"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
                 visible: true
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
-                link: true
                 lit: line.wifiConnected
                 color: lit ? Theme.fg : Theme.dim
                 text: "WI-FI"
                 onHoveredChanged: line.say(netWord, line.wifiConnected ? "Rede conectada" : "Sem conexão")
-                onPressed: Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.network"])
             }
             Small {
                 useFolioLabelSize: true
@@ -244,38 +276,43 @@ Surface {
                 onHoveredChanged: line.say(vpnWord, Machine.vpn?.detail ?? "")
                 onPressed: Machine.open("vpn")
             }
-            Small {
+            NativePanelWord {
                 useFolioLabelSize: true
                 id: bluetoothWord
+                panelId: "omarchy.bluetooth"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
                 visible: Machine.bluetooth !== null
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
-                link: true
                 text: "bt " + (Machine.bluetooth?.count ?? "")
                 onHoveredChanged: line.say(bluetoothWord, Machine.bluetooth?.detail ?? "")
-                onPressed: Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.bluetooth"])
             }
-            Small {
+            NativePanelWord {
+                id: screenWord
+                panelId: "omarchy.monitor"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
                 useFolioLabelSize: true
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
                 link: true
                 text: "screen"
-                onPressed: Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.monitor"])
             }
-            Small {
+            NativePanelWord {
                 useFolioLabelSize: true
                 id: batteryWord
+                panelId: "omarchy.power"
+                bar: panelBar
+                registry: line.hostBar.barWidgetRegistry
                 visible: Machine.battery !== null
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
-                link: true
                 // Dim while plugged in, lit while it is the battery being spent.
                 lit: Machine.battery?.spending ?? false
                 color: Machine.battery?.low ? Theme.signal : (lit ? Theme.fg : Theme.dim)
                 text: Machine.battery ? "bat " + Machine.battery.percent + (Machine.battery.charging ? "+" : "") : ""
                 onHoveredChanged: line.say(batteryWord, Machine.battery ? "Battery " + Machine.battery.percent + " · " + Machine.battery.detail : "")
-                onPressed: Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.power"])
             }
         }
     }
