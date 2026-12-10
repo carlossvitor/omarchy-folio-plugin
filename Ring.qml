@@ -11,6 +11,11 @@ Item {
     readonly property int cols: 640
     readonly property int rows: Math.max(1, Math.round(cols * height / Math.max(1, width)))
     readonly property real dot: width / cols
+    // Keep the resting ring on Folio's grid, but draw moving dots at 2px.
+    // Scaling a 640-column canvas to a high-resolution display made flight blocky.
+    readonly property int flightCols: Math.max(1, Math.ceil(width / 2))
+    readonly property int flightRows: Math.max(1, Math.ceil(height / 2))
+    readonly property real flightDot: width / flightCols
     function here(r: rect): vector4d {
         return Qt.vector4d(r.x - screen.x, r.y - screen.y, r.width, r.height);
     }
@@ -42,13 +47,13 @@ Item {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
-        // One pixel each, on a canvas as coarse as the grid.
+        // Small pixels keep the flight crisp on high-resolution screens.
         Canvas {
             id: flock
-            width: ring.cols
-            height: ring.rows
+            width: ring.flightCols
+            height: ring.flightRows
             transformOrigin: Item.TopLeft
-            scale: ring.dot
+            scale: ring.flightDot
             smooth: false
             Connections {
                 target: RingState
@@ -65,7 +70,7 @@ Item {
                 if (!RingState.flying)
                     return;
                 ctx.fillStyle = Theme.fg;
-                const k = RingState.travel, dot = ring.dot, ox = ring.screen.x, oy = ring.screen.y;
+                const k = RingState.travel, dot = ring.flightDot, ox = ring.screen.x, oy = ring.screen.y;
                 const settling = RingState.doing === "flock" ? 0.72 : 0.5;
                 for (const bird of RingState.birds) {
                     const f = RingState.ramp(bird.delay, bird.delay + bird.span, k);
