@@ -46,6 +46,15 @@ Item {
         return !!activePanel && activePanel.moduleName === pluginId && activePanel.opened;
     }
 
+    function indicatorWidgets() {
+        const items = [];
+        for (const footer of footers.instances) {
+            if (footer.indicatorItem)
+                items.push(footer.indicatorItem);
+        }
+        return items;
+    }
+
     function setActivePanel(panel) {
         const previous = activePanel;
         activePanel = panel;

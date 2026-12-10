@@ -30,6 +30,8 @@ O rodapé do Folio mostra cidade, data e hora. Para definir a cidade na primeira
 
 No rodapé, clique na cidade para abrir o painel de clima, na data para abrir o calendário e na hora para abrir o relógio mundial Elsewhen. Os painéis são os da versão do Omarchy instalada e abrem acima do rodapé. O painel de clima usa a localização configurada no próprio Omarchy.
 
+À direita da hora, os indicadores nativos de Stay Awake, Night Light, lembretes e gravação de tela aparecem sempre que estão ativos. Passe o mouse pelo espaço ao lado da hora para revelar os que estão desligados. Clique em um ícone para usar a mesma ação da barra padrão do Omarchy. O rodapé não duplica o indicador de notificações, pois já tem o controle QUIET.
+
 Ao lado de **QUIET**, clique em **MISSED** para consultar até dez notificações recentes do histórico local do Omarchy, incluindo as recebidas durante o modo silencioso.
 Clique em uma notificação da lista para reabri-la como cartão, com as ações que o Omarchy ainda consegue oferecer. Essa opção usa a cópia do serviço preparada por `activate.sh`.
 

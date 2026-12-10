@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Ui as OmarchyUi
+import qs.Commons as OmarchyCommons
 import "platform"
 
 Surface {
@@ -13,6 +14,23 @@ Surface {
     readonly property bool quiet: notifications?.doNotDisturb === true
     readonly property color footerBackground: "#000000"
     readonly property list<QtObject> panelWords: [weatherWord, dateWord, timeWord]
+    readonly property var indicatorItem: indicatorWidget.item
+    property var indicatorTipTarget: null
+    property string indicatorTip: ""
+    property real indicatorTipX: 0
+
+    function showIndicatorTip(target, label) {
+        indicatorTipTarget = target;
+        indicatorTip = label;
+        indicatorTipX = target.mapToItem(null, target.width / 2, 0).x;
+    }
+
+    function hideIndicatorTip(target) {
+        if (indicatorTipTarget === target) {
+            indicatorTipTarget = null;
+            indicatorTip = "";
+        }
+    }
 
     function panelFor(pluginId) {
         const word = panelWords.find(word => word.panelId === pluginId && word.visible);
@@ -27,6 +45,7 @@ Surface {
         Region { item: weatherWord.visible && weatherWord.link ? weatherWord : null }
         Region { item: dateWord.link ? dateWord : null }
         Region { item: timeWord.link ? timeWord : null }
+        Region { item: indicatorZone }
         Region { item: historyWord.visible ? historyWord : null }
         Region { item: quietControl.visible ? quietControl : null }
     }
@@ -51,6 +70,24 @@ Surface {
                 line.hostBar.activePanel = null;
         }
         _targetBelongsToWindow: (target, window) => target.QsWindow.window === window
+        _run: command => Quickshell.execDetached(["sh", "-c", command])
+    }
+
+    OmarchyUi.PluginBarApi {
+        id: indicatorBar
+        pluginId: "carlos.folio-original"
+        moduleName: "omarchy.indicators"
+        shell: line.hostBar.shell
+        position: "bottom"
+        foreground: Theme.fg
+        barForeground: Theme.fg
+        background: line.footerBackground
+        urgent: Theme.signal
+        fontFamily: OmarchyCommons.Style.font.family
+        barSize: Math.round(line.height)
+        _showTooltip: (target, label) => line.showIndicatorTip(target, label)
+        _hideTooltip: target => line.hideIndicatorTip(target)
+        _moduleWidgets: id => id === "omarchy.indicators" ? line.hostBar.indicatorWidgets() : []
         _run: command => Quickshell.execDetached(["sh", "-c", command])
     }
 
@@ -112,11 +149,43 @@ Surface {
             lit: false
             text: Qt.locale("C").toString(clock.date, "ddd d MMM")
         }
-        FooterWord {
-            id: timeWord
-            panelId: "omarchy.elsewhen"
-            nativeName: "elsewhen"
-            text: Qt.formatDateTime(clock.date, "HH:mm:ss")
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 12 * line.u
+            FooterWord {
+                id: timeWord
+                panelId: "omarchy.elsewhen"
+                nativeName: "elsewhen"
+                text: Qt.formatDateTime(clock.date, "HH:mm:ss")
+            }
+            Item {
+                id: indicatorZone
+                anchors.verticalCenter: parent.verticalCenter
+                width: 4 * OmarchyCommons.Style.bar.statusSlot
+                height: line.height
+                HoverHandler {
+                    onHoveredChanged: {
+                        if (indicatorWidget.item)
+                            indicatorWidget.item.setIndicatorAreaHovered(hovered);
+                    }
+                }
+                Loader {
+                    id: indicatorWidget
+                    anchors.verticalCenter: parent.verticalCenter
+                    Component.onCompleted: {
+                        setSource("file://" + (line.hostBar.omarchyPath || "/usr/share/omarchy")
+                            + "/shell/plugins/bar/widgets/Indicators.qml", {
+                            bar: indicatorBar,
+                            moduleName: "omarchy.indicators",
+                            fixedEdge: "start",
+                            settings: {
+                            items: ["ScreenRecording", "Reminder", "NightLight", "StayAwake"],
+                            alwaysShow: false
+                            }
+                        });
+                    }
+                }
+            }
         }
     }
 
@@ -192,6 +261,28 @@ Surface {
         id: history
         anchorItem: historyWord
         bar: panelBar
+    }
+
+    PopupWindow {
+        id: indicatorTooltip
+        anchor.window: line
+        anchor.rect.x: Math.round(Math.max(8, Math.min(line.width - implicitWidth - 8, line.indicatorTipX - implicitWidth / 2)))
+        anchor.rect.y: -implicitHeight - 6 * line.u
+        implicitWidth: Math.ceil(indicatorTooltipLabel.implicitWidth + 28 * line.u)
+        implicitHeight: Math.ceil(indicatorTooltipLabel.implicitHeight + 18 * line.u)
+        visible: line.indicatorTip.length > 0
+        color: line.footerBackground
+        Rectangle {
+            anchors.fill: parent
+            color: line.footerBackground
+            border { width: 1; color: Theme.faint }
+        }
+        Small {
+            id: indicatorTooltipLabel
+            anchors.centerIn: parent
+            screen: line.screen
+            text: line.indicatorTip
+        }
     }
 
 }
