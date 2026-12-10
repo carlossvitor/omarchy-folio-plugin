@@ -19,7 +19,14 @@ QtObject {
         id: departureMono
         source: Qt.resolvedUrl("DepartureMono-Regular.otf")
     }
-    readonly property string serif: "Newsreader"
+    readonly property string serif: newsreaderRegular.name || "Newsreader"
+    property FontLoader newsreaderRegularFont: FontLoader {
+        id: newsreaderRegular
+        source: Qt.resolvedUrl("Newsreader-Regular.ttf")
+    }
+    property FontLoader newsreaderItalicFont: FontLoader {
+        source: Qt.resolvedUrl("Newsreader-Italic.ttf")
+    }
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
     readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
     // How often things on the page move on, in milliseconds, and how far that is

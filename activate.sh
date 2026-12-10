@@ -19,6 +19,12 @@ font="$plugin_dir/DepartureMono-Regular.otf"
 base64 -d "$font.gz.b64" | gzip -d > "$font.tmp"
 mv -- "$font.tmp" "$font"
 
+for style in Regular Italic; do
+    font="$plugin_dir/Newsreader-$style.ttf"
+    base64 -d "$font.xz.b64" | xz -d > "$font.tmp"
+    mv -- "$font.tmp" "$font"
+done
+
 omarchy plugin validate "$plugin_dir"
 systemctl --user disable --now folio-bar-reconcile.timer folio-bar-resync.path 2>/dev/null || true
 systemctl --user stop folio-bar-reconcile.service folio-bar-resync.service folio-omarchy.service 2>/dev/null || true
