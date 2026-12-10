@@ -13,6 +13,12 @@ Item {
     property var barWidgetRegistry: null
     property bool folioActive: false
 
+    Binding {
+        target: RingState
+        property: "enabled"
+        value: root.folioActive
+    }
+
     FileView {
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/current/theme.name"
         watchChanges: true

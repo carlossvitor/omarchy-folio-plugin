@@ -319,4 +319,8 @@ Surface {
             }
         }
     }
+    Ring {
+        anchors.fill: parent
+        screen: page.screen
+    }
 }

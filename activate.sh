@@ -10,7 +10,7 @@ plugin_dir="$config_dir/plugins/carlos.folio-original"
     exit 1
 }
 
-for shader in Picture Dither Numeral Plate; do
+for shader in Picture Dither Numeral Plate Ring; do
     base64 -d "$plugin_dir/$shader.frag.qsb.b64" > "$plugin_dir/$shader.frag.qsb.tmp"
     mv -- "$plugin_dir/$shader.frag.qsb.tmp" "$plugin_dir/$shader.frag.qsb"
 done
