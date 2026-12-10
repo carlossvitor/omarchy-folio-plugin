@@ -62,6 +62,10 @@ DeskState {
                         workspace: String(c.workspace?.name || ""),
                         focused: key(c.address) === key(active),
                         visible: !c.hidden,
+                        x: Number(c.at?.[0] ?? 0),
+                        y: Number(c.at?.[1] ?? 0),
+                        width: Number(c.size?.[0] ?? 0),
+                        height: Number(c.size?.[1] ?? 0),
                         urgent: !!c.urgent
                     })).filter(w => w.id && w.workspace);
                     const showing = {};

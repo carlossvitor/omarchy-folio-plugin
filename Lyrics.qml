@@ -14,7 +14,8 @@ Singleton {
     readonly property string artist: player?.trackArtist ?? ""
     readonly property string key: title && artist ? artist + "\n" + title : ""
     property bool dashboardWanted: false
-    readonly property bool wanted: dashboardWanted || ShellState.view === "words" && Object.values(Desktop.showing).some(desk => !Desktop.windows.some(w => w.workspace === desk))
+    // Keep MPRIS position polling alive while WORDS is behind open windows.
+    readonly property bool wanted: dashboardWanted || ShellState.view === "words"
     property var known: ({})
     readonly property var lines: known[key] ?? []
     property real position: 0

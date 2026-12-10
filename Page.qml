@@ -10,6 +10,8 @@ Surface {
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
     readonly property bool bare: !Desktop.windows.some(w => w.workspace === page.here)
+    readonly property var windowAreas: Desktop.windows.filter(w =>
+        w.workspace === page.here && w.visible && w.width > 0 && w.height > 0)
     readonly property var waiting: Object.keys(Desktop.waitingSince).map(desk => ({
                 name: Logic.deskName(Desktop.windows, desk).replace(/ \+\d+$/, ""),
                 desk: desk,
@@ -284,6 +286,28 @@ Surface {
                 here: page.here
                 live: true
             }
+        }
+    }
+    // The wallpaper stays alive in the gaps, but its dots do not shine through
+    // translucent windows or the narrow strip above the footer.
+    Rectangle {
+        visible: !page.bare
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 110 * page.u
+        gradient: Gradient {
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 0.3; color: "#000000" }
+        }
+    }
+    Repeater {
+        model: page.windowAreas
+        Rectangle {
+            required property var modelData
+            x: modelData.x - page.screen.geometry.x
+            y: modelData.y - page.screen.geometry.y
+            width: modelData.width
+            height: modelData.height
+            color: "#000000"
         }
     }
     Rectangle {
